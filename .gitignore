@@ -1,0 +1,16 @@
+node_modules/
+dist/
+dist-builder/
+dist-plugin-test/
+dist-store/
+update-feed/
+*.exe
+*.appx
+*.blockmap
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store
+Thumbs.db

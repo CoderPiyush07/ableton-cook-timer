@@ -1,0 +1,30 @@
+{
+  "author": "Piyush",
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "description": "Stopwatch that counts only time actually spent in Ableton Live, with session intentions, Discord Rich Presence, Focus Mode, plugin search, and a Key & BPM finder.",
+  "license": "MIT",
+  "main": "main.js",
+  "name": "ableton-cook-timer",
+  "productName": "Cook with Ableton",
+  "version": "1.6.1",
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "26.18.0",
+    "resedit": "^2.0.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CoderPiyush07/ableton-cook-timer.git"
+  },
+  "homepage": "https://cookwithableton.web.app",
+  "bugs": {
+    "url": "https://github.com/CoderPiyush07/ableton-cook-timer/issues"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/validate.js && node test/plugin-search.js && node test/keybpm.js && node test/focus.js && node test/intention.js && node test/updater.js",
+    "dist": "electron-builder --win nsis --config electron-builder.yml"
+  }
+}

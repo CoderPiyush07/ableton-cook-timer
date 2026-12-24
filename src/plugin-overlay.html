@@ -1,0 +1,107 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Plugin Search</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:transparent;color:#f4f4f0;font-family:Inter,system-ui,sans-serif}
+.card{background:#111;border:1px solid #2a2a2a;border-radius:18px;padding:18px;box-shadow:0 24px 70px #000c;height:100%;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;margin-bottom:12px;flex:none}
+h1{font-size:15px;margin:0;letter-spacing:.02em}
+input[type=search]{width:100%;background:#1b1b1b;border:1px solid #333;color:#fff;border-radius:12px;padding:14px 16px;font-size:18px;outline:none;flex:none}
+input[type=search]:focus{border-color:#c8f542}
+.hint{color:#999;font-size:11px;margin:10px 2px;flex:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.auto-open{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:#bbb;white-space:nowrap}
+.auto-open input{accent-color:#c8f542;width:14px;height:14px;cursor:pointer}
+/* Built-in scrollbar: thin, dark track, lime-tinted thumb — never the
+   chunky native Windows bar. */
+#list{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:6px;scrollbar-width:thin;scrollbar-color:#3a3a3a transparent}
+#list::-webkit-scrollbar{width:8px}
+#list::-webkit-scrollbar-track{background:transparent}
+#list::-webkit-scrollbar-thumb{background:#2e2e2e;border-radius:99px;border:2px solid #111}
+#list::-webkit-scrollbar-thumb:hover{background:#c8f542}
+#list::-webkit-scrollbar-corner{background:transparent}
+.row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer}
+.row.sel{background:#222;outline:1px solid #c8f54255}
+.name{flex:1;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.type{color:#aaa;font-size:11px;border:1px solid #333;padding:2px 7px;border-radius:99px;flex:none}
+.star{background:none;border:0;color:#666;font-size:17px;cursor:pointer;flex:none}.star.on{color:#c8f542}
+.empty{color:#888;padding:18px;text-align:center}
+</style></head><body><div class="card">
+<div class="top"><h1>🔎 Plugin search</h1></div>
+<input id="q" type="search" placeholder="Search plugins…  (Ctrl+Shift+Space in Ableton)" autofocus autocomplete="off" spellcheck="false">
+<div class="hint"><span>↑↓ · Enter paste + open · Esc close</span>
+<label class="auto-open" title="Experimental: after pasting, press Down + Enter in Ableton to load the first result"><input type="checkbox" id="autoOpen" checked> Auto-open first result</label></div>
+<div id="list"></div></div>
+<script>
+const seeded=[
+{name:'Serum',type:'VST3'},{name:'FabFilter Pro-Q 3',type:'VST3'},{name:'DUNE3',type:'VST3'},{name:'ValhallaVintageVerb',type:'VST3'},
+{name:'Sylenth1',type:'VST2'},{name:'Kontakt',type:'VST3'},{name:'OTT',type:'VST3'},
+{name:'EQ Eight',type:'Ableton stock'},{name:'Operator',type:'Ableton stock'},{name:'Wavetable',type:'Ableton stock'},
+{name:'Glue Compressor',type:'Ableton stock'},{name:'Saturator',type:'Ableton stock'},{name:'Hybrid Reverb',type:'Ableton stock'}];
+let plugins=seeded, favs=JSON.parse(localStorage.getItem('plugin-favs')||'["Serum"]'), sel=0, results=[];
+const q=document.getElementById('q'), list=document.getElementById('list'), autoOpenBox=document.getElementById('autoOpen');
+autoOpenBox.checked=localStorage.getItem('plugin-auto-open')!=='0';
+autoOpenBox.onchange=()=>{localStorage.setItem('plugin-auto-open',autoOpenBox.checked?'1':'0');
+ if(window.pluginSearch&&window.pluginSearch.setAutoOpen)window.pluginSearch.setAutoOpen(autoOpenBox.checked); q.focus();};
+// Keep in sync with lib/plugin-search.js normalizeName/fuzzyScore:
+// case, extra spaces and punctuation must never hide a plugin.
+function norm(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+ .replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g,'$1 $2')
+ .toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim()}
+// Keep in sync with lib/plugin-search.js displayName: VST filenames
+// glue version numbers (DUNE3) but Ableton shows/searches "DUNE 3".
+const WHOLE={valhallavintageverb:'Valhalla Vintage Verb',valhallaroom:'Valhalla Room',valhallashimmer:'Valhalla Shimmer',valhallaplate:'Valhalla Plate',valhalladelay:'Valhalla Delay',valhallaubermod:'Valhalla UberMod',valhallafreqecho:'Valhalla Freq Echo',valhallasupermassive:'Valhalla Supermassive',sylenth1:'Sylenth1',fm8:'FM8',bfd3:'BFD3',ssd5:'SSD5',ott:'OTT'};
+const BRAND={fabfilter:'FabFilter',izotope:'iZotope',soundtoys:'Soundtoys',valhalla:'Valhalla',kilohearts:'Kilohearts',arturia:'Arturia',ableton:'Ableton'};
+function dToken(tok){if(!tok)return tok;const lo=tok.toLowerCase();
+ if(WHOLE[lo])return WHOLE[lo];if(BRAND[lo])return BRAND[lo];
+ const pro=tok.match(/^Pro([A-Z]{1,2})(\d+)?$/);if(pro)return 'Pro-'+pro[1]+(pro[2]?' '+pro[2]:'');
+ if(tok.includes('-')){const parts=tok.split('-');return [dToken(parts[0]),...parts.slice(1)].join('-')}
+ for(const[re,brand]of[[/^fabfilter/i,'FabFilter'],[/^izotope/i,'iZotope'],[/^valhalla/i,'Valhalla']]){
+  const m=tok.match(re);if(m&&tok.length>m[0].length)return brand+' '+dToken(tok.slice(m[0].length));}
+ let t=tok.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g,'$1 $2');
+ return t.split(' ').map(w=>{const m=w.match(/^([A-Za-z]+)(\d+(?:\.\d+)?)$/);if(!m)return w;
+  return(m[1].length>=3||(m[1].length===2&&m[2].replace('.','').length>=2))?m[1]+' '+m[2]:w}).join(' ')}
+function displayName(v){const raw=String(v||'').replace(/_/g,' ').replace(/\s+/g,' ').trim();if(!raw)return raw;
+ const whole=WHOLE[raw.replace(/ /g,'').toLowerCase()];if(whole&&!raw.includes(' '))return whole;
+ return raw.split(' ').map(dToken).join(' ').replace(/\s+/g,' ').trim()}
+function compact(v){return norm(v).replace(/ /g,'')}
+function score(query,name){const qq=norm(query),n=norm(name);if(!qq)return 1;if(!n)return -1;
+ const qc=qq.replace(/ /g,''),nc=n.replace(/ /g,'');
+ if(n===qq||nc===qc)return 1000;
+ if(n.startsWith(qq)||nc.startsWith(qc))return 800-n.length;
+ const i=n.indexOf(qq);if(i>=0)return 600-i*4-n.length;
+ const ci=nc.indexOf(qc);if(ci>=0)return 580-ci*4-n.length;
+ const nt=n.split(' ');if(qq.split(' ').every(t=>nt.some(x=>x.startsWith(t))))return 500-n.length;
+ let qi=0,s=0,prev=-2;for(let k=0;k<nc.length&&qi<qc.length;k++){if(nc[k]===qc[qi]){s+=10;if(k===prev+1)s+=15;prev=k;qi++}}
+ return qi===qc.length?s:-1}
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ const favKeys=new Set(favs.map(compact));
+ results=plugins.map(p=>({...p,name:displayName(p.name),favourite:favKeys.has(compact(p.name)),score:score(q.value,p.name)}))
+  .filter(p=>p.score>=0).sort((a,b)=>(b.favourite-a.favourite)||(b.score-a.score)||a.name.localeCompare(b.name)).slice(0,40);
+ sel=Math.min(sel,Math.max(0,results.length-1));
+ list.innerHTML=results.length?results.map((p,i)=>`<div class="row ${i===sel?'sel':''}" data-i="${i}">
+  <span class="name">${esc(p.name)}</span><span class="type">${esc(p.type)}</span>
+  <button class="star ${p.favourite?'on':''}" data-star="${esc(p.name)}">★</button></div>`).join('')
+  :'<div class="empty">No plugin found — try fewer letters</div>';
+ list.querySelectorAll('.row').forEach(r=>r.onclick=e=>{if(!e.target.dataset.star)choose(+r.dataset.i)});
+ list.querySelectorAll('[data-star]').forEach(b=>b.onclick=()=>toggleFav(b.dataset.star));
+ const selEl=list.querySelector('.row.sel');
+ if(selEl)selEl.scrollIntoView({block:'nearest'});
+}
+function toggleFav(name){favs=favs.some(f=>compact(f)===compact(name))?favs.filter(f=>compact(f)!==compact(name)):[...favs,name];
+ localStorage.setItem('plugin-favs',JSON.stringify(favs));
+ if(window.pluginSearch)window.pluginSearch.toggleFavourite(name); render(); q.focus();}
+function choose(i){const p=results[i];if(!p)return;
+ if(window.pluginSearch)window.pluginSearch.choose(p.name,autoOpenBox.checked);
+ else{q.value=p.name+'  ✓ copied (demo)';navigator.clipboard&&navigator.clipboard.writeText(p.name);}}
+q.oninput=()=>{sel=0;list.scrollTop=0;render()};
+document.onkeydown=e=>{
+ if(e.key==='ArrowDown'){e.preventDefault();sel=Math.min(sel+1,results.length-1);render()}
+ else if(e.key==='ArrowUp'){e.preventDefault();sel=Math.max(sel-1,0);render()}
+ else if(e.key==='Enter'&&document.activeElement!==autoOpenBox)choose(sel);
+ else if(e.key==='Escape'&&window.pluginSearch)window.pluginSearch.close();};
+if(window.pluginSearch){window.pluginSearch.getPlugins().then(d=>{plugins=d.plugins;favs=d.favourites;
+  if(typeof d.autoOpen==='boolean'){autoOpenBox.checked=d.autoOpen;localStorage.setItem('plugin-auto-open',d.autoOpen?'1':'0');}
+  render()});
+ window.pluginSearch.onShow(()=>{q.value='';sel=0;list.scrollTop=0;render();q.focus()});}
+render();q.focus();
+</script></body></html>

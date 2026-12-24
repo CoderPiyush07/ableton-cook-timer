@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'none'">
+<title>Cook with Ableton</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="brand">Cook with Ableton</div>
+      <div class="segmented view-tabs" role="tablist" aria-label="View">
+        <button id="tabTimer" class="seg active" role="tab" aria-selected="true">Timer</button>
+        <button id="tabKeyBpm" class="seg" role="tab" aria-selected="false">Key &amp; BPM</button>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="status"><span id="statusDot" class="dot closed"></span><span id="statusText">Ableton closed</span></span>
+      <button id="pluginBtn" class="focus-btn plugin-btn" title="Plugin search: in Ableton press Ctrl+Shift+Space, type a plugin name, hit Enter — it opens. Click to search now.">
+        <svg class="plugin-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <span>Plugins</span>
+        <span class="focus-kbd">Ctrl+Shift+Space</span>
+      </button>
+      <button id="focusBtn" class="focus-btn" title="Focus mode: only Ableton + your browser (Ctrl+Shift+F to toggle)" aria-pressed="false">
+        <svg class="focus-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2.5" fill="currentColor" stroke="none"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <span class="focus-btn-label">Focus</span>
+        <span class="focus-kbd">Ctrl+Shift+F</span>
+        <span id="focusDot" class="dot off"></span>
+      </button>
+      <button id="updatesBtn" class="text-btn subtle" title="Check for updates">Updates</button>
+      <button id="discordBtn" class="text-btn">
+        <span id="discordDot" class="dot off"></span>Discord
+      </button>
+      <!-- Built-in window controls: the topbar IS the titlebar
+           (frameless in public + Store builds since v1.6.1). -->
+      <div id="windowControls" class="window-controls">
+        <button id="winMin" class="win-btn" title="Minimize" aria-label="Minimize">
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </button>
+        <button id="winMax" class="win-btn" title="Maximize" aria-label="Maximize">
+          <svg id="winMaxIcon" viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="2.5" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+          <svg id="winRestoreIcon" class="hidden" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="4" width="6.5" height="6.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M4.5 4V3a1 1 0 0 1 1-1H10a1 1 0 0 1 1 1v4.5a1 1 0 0 1-1 1H9" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+        </button>
+        <button id="winClose" class="win-btn win-close" title="Close" aria-label="Close">
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="updateBanner" class="update-banner hidden" role="status">
+    <span class="dot on"></span>
+    <span id="updateText" class="update-text"></span>
+    <span id="updateProgress" class="update-progress hidden"><span id="updateProgressBar"></span></span>
+    <button id="updateAction" class="update-action hidden"></button>
+    <button id="updateDismiss" class="text-btn subtle" aria-label="Dismiss update">✕</button>
+  </div>
+
+  <div id="focusBanner" class="focus-banner hidden" role="status">
+    <span class="focus-banner-lock">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2.5" fill="currentColor" stroke="none"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+    </span>
+    <span id="focusBannerText" class="focus-banner-text">FOCUS MODE — only Ableton + your browser</span>
+    <span class="focus-kbd focus-banner-kbd">Ctrl+Shift+F to exit</span>
+    <button id="focusOffBtn" class="focus-off-btn">Turn off</button>
+  </div>
+
+  <div id="simBar" class="sim hidden">
+    <span>Simulation</span>
+    <button id="simClosed">closed</button>
+    <button id="simPaused">alt-tabbed</button>
+    <button id="simCooking">focused</button>
+  </div>
+
+  <main class="layout" id="timerView">
+    <section class="timer-pane">
+      <div class="label">Session</div>
+      <div id="sessionTime" class="big-time">00:00:00</div>
+      <p id="statusHint" class="hint">Open Ableton and the clock starts.</p>
+
+      <div class="intention-block">
+        <label class="label" for="intentionInput">This session I will… <span class="intention-optional">optional</span></label>
+        <input id="intentionInput" type="text" maxlength="120" autocomplete="off" spellcheck="false"
+               placeholder="finish chorus drums">
+      </div>
+
+      <div id="outcomeCard" class="outcome-card hidden" role="status">
+        <div class="outcome-q">Session done — did it survive?</div>
+        <div id="outcomeIntention" class="outcome-intention"></div>
+        <div class="outcome-btns">
+          <button class="outcome-btn kept" data-outcome="kept" type="button">✅ Kept</button>
+          <button class="outcome-btn scrapped" data-outcome="scrapped" type="button">🗑️ Scrapped</button>
+          <button class="outcome-btn revisit" data-outcome="revisit" type="button">🔁 Revisit</button>
+          <button id="outcomeSkip" class="text-btn subtle" type="button">Skip</button>
+        </div>
+      </div>
+
+      <div class="totals">
+        <div class="total">
+          <span id="todayTime" class="total-value">0m</span>
+          <span class="total-label">Today</span>
+        </div>
+        <div class="total">
+          <span id="weekTime" class="total-value">0m</span>
+          <span class="total-label">This week</span>
+        </div>
+        <div class="total">
+          <span id="allTime" class="total-value">0m</span>
+          <span class="total-label">All time</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats-pane">
+      <div class="stats-head">
+        <div class="label">Last <span id="rangeLabel">7</span> days</div>
+        <div class="segmented small" role="tablist" aria-label="Chart range">
+          <button id="range7" class="seg active">7d</button>
+          <button id="range14" class="seg">14d</button>
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <div id="chartMax" class="chart-max"></div>
+        <div id="chart" class="chart" role="img" aria-label="Daily Ableton time bar chart"></div>
+        <div id="chartEmpty" class="chart-empty hidden">No sessions yet.<br>Open Ableton and start cooking.</div>
+      </div>
+
+      <div class="summary">
+        <div class="summary-item">
+          <span id="sumWeek" class="summary-value">0m</span>
+          <span class="summary-label">Last 7 days</span>
+        </div>
+        <div class="summary-item">
+          <span id="sumAvg" class="summary-value">0m</span>
+          <span class="summary-label">Daily average</span>
+        </div>
+        <div class="summary-item">
+          <span id="sumBest" class="summary-value">—</span>
+          <span class="summary-label">Best day</span>
+        </div>
+        <div class="summary-item">
+          <span id="sumStreak" class="summary-value">0</span>
+          <span class="summary-label">Day streak</span>
+        </div>
+      </div>
+
+      <div class="hourly-block">
+        <div class="label">Today by hour</div>
+        <div id="hourly" class="hourly" role="img" aria-label="Today's Ableton time by hour"></div>
+        <div class="hourly-scale"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>11pm</span></div>
+      </div>
+
+      <div class="sessions-block">
+        <div class="label">Today's sessions</div>
+        <div id="sessionsToday" class="sessions-list">
+          <div class="sessions-empty">No sessions yet today.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <main class="kb-layout hidden" id="keyBpmView">
+    <section class="kb-left">
+      <div id="kbDropZone" class="kb-drop" tabindex="0" role="button" aria-label="Choose an audio file">
+        <div class="kb-drop-note" aria-hidden="true">♪</div>
+        <div class="kb-drop-title">Drag &amp; drop a song or sample</div>
+        <div class="kb-drop-sub">or click to choose · MP3, WAV, M4A, OGG, FLAC · analysed offline, nothing uploaded</div>
+        <input id="kbFileInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac,.opus,.webm" hidden>
+      </div>
+      <div class="kb-actions">
+        <button id="kbRecordBtn" class="kb-btn" type="button">● Record from mic</button>
+        <button id="kbDemoBtn" class="kb-btn" type="button">Try the demo track</button>
+        <span class="kb-demo-note">Demo = exactly 124 BPM in A minor</span>
+      </div>
+      <div id="kbStatus" class="kb-status" role="status"></div>
+      <div id="kbError" class="kb-error hidden" role="alert"></div>
+      <div class="kb-player">
+        <div class="kb-player-head">
+          <div id="kbTrackName" class="kb-track-name">No song loaded yet</div>
+          <div id="kbTrackMeta" class="kb-track-meta"></div>
+          <span id="kbBeatLight" class="kb-beat-light" title="Beat light"></span>
+        </div>
+        <canvas id="kbWaveform" class="kb-waveform" height="104"></canvas>
+        <div class="kb-player-controls">
+          <button id="kbPlayBtn" class="kb-btn kb-btn-primary" type="button" disabled>▶ Play</button>
+          <span id="kbTimeLabel" class="kb-time">0:00 / 0:00</span>
+          <span class="kb-player-note">White ticks are detected beats · click waveform to seek</span>
+        </div>
+      </div>
+      <div class="kb-tools">
+        <div class="kb-tool">
+          <span class="label">Metronome</span>
+          <button id="kbMetroBtn" class="kb-btn small" type="button" disabled>Start</button>
+          <span id="kbMetroLabel" class="kb-tool-label">— BPM</span>
+        </div>
+        <div class="kb-tool">
+          <span class="label">Tap tempo</span>
+          <button id="kbTapBtn" class="kb-btn small" type="button">Tap</button>
+          <span id="kbTapLabel" class="kb-tool-label">tap along</span>
+        </div>
+        <div class="kb-tool">
+          <span class="label">Result</span>
+          <button id="kbCopyBtn" class="kb-btn small" type="button" disabled>Copy</button>
+          <span id="kbCopyLabel" class="kb-tool-label"></span>
+        </div>
+      </div>
+    </section>
+    <section class="kb-right">
+      <div class="kb-card">
+        <div class="kb-card-head"><span class="label">Tempo</span><span id="kbBpmBadge" class="kb-badge">Awaiting audio</span></div>
+        <div class="kb-big"><span id="kbBpmValue">—</span><span class="kb-unit">BPM</span></div>
+        <div class="kb-conf"><div class="kb-conf-track"><div id="kbBpmConfBar" class="kb-conf-fill"></div></div><span id="kbBpmConfLabel" class="kb-conf-label"></span></div>
+        <div class="kb-chip-row">
+          <button id="kbHalfBtn" class="kb-chip" type="button" disabled>½× half-time</button>
+          <button id="kbDoubleBtn" class="kb-chip" type="button" disabled>2× double-time</button>
+        </div>
+        <div class="label kb-cand-label">Tempo candidates</div>
+        <div id="kbTempoCandidates" class="kb-candidates"><span class="kb-cand-empty">Analyse a track to see alternatives.</span></div>
+      </div>
+      <div class="kb-card">
+        <div class="kb-card-head"><span class="label">Key</span><span id="kbCamelotBadge" class="kb-badge">—</span></div>
+        <div class="kb-big kb-key-big" id="kbKeyValue">—</div>
+        <div class="kb-conf"><div class="kb-conf-track"><div id="kbKeyConfBar" class="kb-conf-fill"></div></div><span id="kbKeyConfLabel" class="kb-conf-label"></span></div>
+        <div id="kbKeyMeta" class="kb-key-meta">Relative key, scale notes and tuning will appear here.</div>
+        <div class="label kb-cand-label">Key candidates</div>
+        <div id="kbKeyCandidates" class="kb-candidates"><span class="kb-cand-empty">Analyse a track to see alternatives.</span></div>
+      </div>
+      <div class="kb-card kb-chroma-card">
+        <div class="kb-card-head"><span class="label">Pitch-class energy</span><span id="kbTuningLabel" class="kb-badge">tuning —</span></div>
+        <canvas id="kbChromagram" class="kb-chromagram" height="92"></canvas>
+      </div>
+      <p class="kb-footnote">Measured from the audio itself, offline. Busy slow songs with a half-time feel can read at double tempo — if confidence looks low, try the ½× chip or a candidate.</p>
+    </section>
+  </main>
+
+
+  <footer class="bottombar" id="bottomBar">
+    <div class="segmented" role="tablist" aria-label="Counting mode">
+      <button id="modeFocused" class="seg active">Focused only</button>
+      <button id="modeOpen" class="seg">While Ableton is open</button>
+    </div>
+    <span id="modeHint" class="mode-hint">Counts only while Ableton is the focused window.</span>
+    <div class="bottom-right">
+      <label class="check" title="Ctrl+Shift+Space plugin search while Ableton is focused"><input type="checkbox" id="optPluginSearch"> Plugin search</label>
+      <label class="check"><input type="checkbox" id="optTop"> Pin on top</label>
+      <label class="check"><input type="checkbox" id="optLogin"> Start with Windows</label>
+      <label class="check"><input type="checkbox" id="optTray"> Hide to tray</label>
+      <span class="divider"></span>
+      <button id="resetSession" class="text-btn subtle">Reset session</button>
+      <button id="resetAll" class="text-btn subtle danger">Reset all</button>
+    </div>
+  </footer>
+</div>
+
+<div id="kbDropOverlay" class="kb-drop-overlay hidden"><div class="kb-drop-overlay-inner">Drop the song to analyse it ♪</div></div>
+
+<div id="focusOverlay" class="focus-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="focusOverlayTitle">
+  <div class="focus-overlay-inner">
+    <div class="focus-overlay-ring">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2.5" fill="currentColor" stroke="none"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+    </div>
+    <div class="label focus-overlay-label">Focus mode</div>
+    <h2 id="focusOverlayTitle">Locked in.<br>Only Ableton + your browser.</h2>
+    <p class="focus-blocked-chip"><span id="focusBlockedApp">That app</span> is blocked while you cook</p>
+    <p class="hint">Nothing was closed — it's still there when you turn focus off.<br><span id="focusOverlayHint">Open Ableton or your browser, or exit focus mode:</span></p>
+    <button id="focusOverlayOff" class="focus-overlay-btn">Turn off focus mode</button>
+    <p class="focus-shortcut-hint">or press <span class="focus-kbd">Ctrl</span> + <span class="focus-kbd">Shift</span> + <span class="focus-kbd">F</span> anywhere</p>
+  </div>
+</div>
+
+<div id="discordModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="discordTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="discordTitle">Discord status</h2>
+      <button id="discordClose" class="text-btn subtle" aria-label="Close">✕</button>
+    </div>
+    <p class="discord-status-line">
+      <span id="discordModalDot" class="dot warn"></span>
+      <span id="discordStatus">Connecting to Discord…</span>
+    </p>
+    <p class="hint discord-auto-note">Works automatically — just keep the Discord desktop app open. Your profile shows your Ableton session time while you cook. Make sure Discord Settings → Activity Privacy → “Share your detected activities with others” is on.</p>
+    <details id="discordAdvanced" class="advanced">
+      <summary>Advanced</summary>
+      <p class="hint advanced-note">Only for developers who want to use their own Discord application. Everyone else can ignore this — the built-in connection and logo already work automatically.</p>
+      <label class="field-label block" for="clientId">Custom Client ID (optional)</label>
+      <div class="row">
+        <input id="clientId" type="text" inputmode="numeric" autocomplete="off" spellcheck="false"
+               placeholder="Built-in default (automatic)">
+        <button id="saveClientId" class="btn">Save</button>
+      </div>
+      <div class="row asset-row">
+        <label class="field-label" for="assetKey">Logo asset or image URL (optional)</label>
+        <input id="assetKey" type="text" autocomplete="off" spellcheck="false"
+               placeholder="Leave empty for the built-in logo">
+      </div>
+      <div class="advanced-actions">
+        <button id="resetDiscordDefault" class="text-btn subtle">Reset to default</button>
+        <button id="openDev" class="text-btn link">discord.com/developers/applications ↗</button>
+      </div>
+    </details>
+  </div>
+</div>
+
+<script src="renderer.js"></script>
+<script src="keybpm-engine.js"></script>
+<script src="keybpm.js"></script>
+</body>
+</html>

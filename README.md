@@ -8,6 +8,8 @@
 [![Downloads](https://img.shields.io/github/downloads/CoderPiyush07/ableton-cook-timer/total?style=for-the-badge&label=downloads&color=b8e62e&labelColor=111111)](https://github.com/CoderPiyush07/ableton-cook-timer/releases)
 [![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%2064--bit-111111?style=for-the-badge&labelColor=111111&color=b8e62e)](#install)
 [![Free](https://img.shields.io/badge/free-no%20account-111111?style=for-the-badge&labelColor=111111&color=b8e62e)](#install)
+[![Open source](https://img.shields.io/badge/open%20source-MIT-111111?style=for-the-badge&labelColor=111111&color=b8e62e)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/CoderPiyush07/ableton-cook-timer?style=for-the-badge&label=%E2%AD%90%20stars&color=b8e62e&labelColor=111111)](https://github.com/CoderPiyush07/ableton-cook-timer/stargazers)
 
 ### You opened Ableton for 3 hours. How much did you actually cook?
 
@@ -148,3 +150,14 @@ Closing hides the app to the system tray so tracking keeps going. Right-click th
 <sub>Made by Piyush for producers who'd rather finish songs than scroll folders. MIT licensed.</sub>
 
 </div>
+
+## Open source
+
+Cook with Ableton is **open source (MIT)**. Read the code, fork it, or send a PR — see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+```bash
+git clone https://github.com/CoderPiyush07/ableton-cook-timer.git
+cd ableton-cook-timer && npm install && npm start
+```
+
+If it helps your sessions, **⭐ star the repo** — that's how other producers find it.

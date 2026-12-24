@@ -1,0 +1,74 @@
+# ---------------------------------------------------------------------------
+# Microsoft Store (MSIX/AppX) build config — SEPARATE from the NSIS build.
+#
+# The existing NSIS/GitHub build does not use this file and is unaffected.
+# Build the Store package ON WINDOWS (appx packaging needs Windows tooling):
+#
+#   npx electron-builder --win appx --config electron-builder.store.yml
+#
+# BEFORE the first real build, replace the three PLACEHOLDER identity values
+# below with the exact values from Partner Center after reserving the app
+# name:  Apps and games -> Cook with Ableton -> Product management ->
+# Product identity. They must match character-for-character or Partner
+# Center rejects the package:
+#   identityName          <- Package/Identity/Name
+#   publisher             <- Package/Identity/Publisher   (CN=... string)
+#   publisherDisplayName  <- Package/Properties/PublisherDisplayName
+#
+# Version: the Store package version must be four parts ending in .0
+# (x.x.x.0, e.g. app 1.4.1 -> package 1.4.1.0); the fourth part is
+# reserved for the Store. electron-builder derives the appx version from
+# package.json "version" — do NOT change package.json version for this;
+# verify the generated AppxManifest.xml Identity Version ends in .0
+# before uploading, and bump the app version normally for each Store
+# update (every Store update needs a higher version than the last).
+#
+# Updates: Store builds never run electron-updater (main.js checks
+# process.windowsStore); the Store delivers updates itself. Submit each
+# update as a new Partner Center submission with the new package.
+# Microsoft re-signs the package — no code-signing certificate needed.
+# ---------------------------------------------------------------------------
+
+appId: com.piyushbuilds.cookwithableton
+productName: Cook with Ableton
+copyright: Copyright © 2026 Piyush
+
+directories:
+  output: dist-store
+  buildResources: build
+
+files:
+  - main.js
+  - preload.js
+  - preload-plugin.js
+  - src/**
+  - lib/**
+  - assets/**
+  - package.json
+
+win:
+  target:
+    - target: appx
+      arch:
+        - x64
+  icon: assets/icon.ico
+  # On Windows, electron-builder edits exe resources natively. The Linux
+  # NSIS build's resedit afterPack hook is intentionally NOT used here.
+
+appx:
+  # Real values from Partner Center Product identity, 2026-12-20.
+  # Store ID: 9NN0KN542V5Z (https://apps.microsoft.com/detail/9NN0KN542V5Z)
+  identityName: syn.build.CookwithAbleton
+  publisher: CN=B9638E47-E68C-4E5B-A3F3-E2BFFC8532F6
+  publisherDisplayName: syn.build
+  displayName: Cook with Ableton
+  backgroundColor: "#0b0b0c"
+  languages:
+    - en-US
+  showNameOnTiles: true
+  artifactName: Cook-with-Ableton-${version}.appx
+  # Tile/logo assets: electron-builder looks in build/appx/ (StoreLogo.png,
+  # Square150x150Logo.png, Square44x44Logo.png, Wide310x150Logo.png, ...).
+  # Generate them from assets/icon.png (512x512) before submitting; if the
+  # folder is missing, electron-builder falls back to default assets, which
+  # must not ship to the Store.

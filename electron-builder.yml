@@ -1,0 +1,35 @@
+# Public NSIS build (GitHub Releases + Firebase /updates/ feed).
+# repo but are excluded here, and its deps are devDependencies only, so the
+appId: com.piyush.abletoncooktimer
+productName: Cook with Ableton
+copyright: Copyright © 2026 Piyush
+directories:
+  output: dist-builder
+  buildResources: build
+files:
+  - main.js
+  - preload.js
+  - preload-plugin.js
+  - src/**
+  - lib/**
+  - assets/**
+  - package.json
+afterPack: scripts/after-pack.js
+publish:
+  provider: generic
+  url: https://cookwithableton.web.app/updates/
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: assets/icon.ico
+  signAndEditExecutable: false
+nsis:
+  oneClick: true
+  perMachine: false
+  deleteAppDataOnUninstall: false
+  artifactName: Ableton-Cook-Timer-Setup.exe
+  shortcutName: Cook with Ableton
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
