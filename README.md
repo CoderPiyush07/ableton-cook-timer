@@ -43,6 +43,8 @@ While Ableton is focused, press **Ctrl+Shift+Space**, type a name, hit **Enter**
 
 One ping becomes voice chat, voice chat becomes the evening. Focus Mode keeps **Ableton + your default browser** and bounces everything else away. Nothing is closed or killed — blocked apps are right where you left them. Starts OFF every launch, so it can never lock you out.
 
+<img src="docs/images/focus-mode.png" alt="Focus Mode turned on — only Ableton and your browser are allowed" width="100%">
+
 ### 🎹 Key & BPM Finder — offline
 
 Drop a song or sample in, get **tempo (0.1 BPM), key, Camelot code, relative key, scale notes, tuning and confidence** — with ranked candidates and half/double-time when it's unsure. Record from your mic or try the demo. Analysis runs fully on your PC; your audio is never uploaded.
