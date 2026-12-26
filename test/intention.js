@@ -42,6 +42,19 @@ check('skipping intention never blocks timer; short no-intention session dropped
   assert.strictEqual(t.snapshot().pendingOutcome, null);
 });
 
+check('short session with an intention is kept and prompts for an outcome', () => {
+  const t = new Tracker({}, { now: T0 });
+  t.setIntention('check the routing', T0);
+  t.update({ abletonOpen: true, focused: true }, T0 + 1000);
+  t.update({ abletonOpen: false, focused: false }, T0 + 2000);
+  const s = t.snapshot();
+  assert.strictEqual(s.sessionsToday.length, 1);
+  assert.strictEqual(s.sessionsToday[0].intention, 'check the routing');
+  assert.ok(s.sessionsToday[0].ms < MIN);
+  assert.ok(s.pendingOutcome);
+  assert.strictEqual(s.pendingOutcome.intention, 'check the routing');
+});
+
 check('long no-intention session kept in history, no outcome prompt', () => {
   const t = new Tracker({}, { now: T0 });
   t.update({ abletonOpen: true, focused: true }, T0);
