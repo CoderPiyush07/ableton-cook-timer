@@ -108,6 +108,16 @@ Your stats and settings live in a small file on your PC (`%APPDATA%\Ableton Cook
 ## FAQ
 
 <details>
+<summary><b>Why does the timer pause when I alt-tab?</b></summary>
+<br>
+That is the focused mode working as intended: it counts only while Ableton
+is the foreground (focused) window, so alt-tabbing to another app pauses
+the timer and coming back resumes it. If you want time to keep counting
+while Ableton is open in the background, for example during a render or
+export, switch the timer to "while Ableton is open" mode instead.
+</details>
+
+<details>
 <summary><b>Which Ableton versions does it work with?</b></summary>
 <br>
 Ableton Live Intro, Lite, Standard and Suite — any version. If Ableton is the focused window, it counts.
