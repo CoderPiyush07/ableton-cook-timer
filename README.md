@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/banner.png" alt="Cook with Ableton — plugin search, Focus Mode, Key & BPM Finder, Discord status, and a timer that counts only focused Ableton time" width="100%">
+<img src="docs/images/banner.png?v=stopwatch1" alt="Cook with Ableton — plugin search, Focus Mode, Key & BPM Finder, Discord status, and a timer that counts only focused Ableton time" width="100%">
 
 <br>
 
@@ -8,8 +8,6 @@
 [![Downloads](https://img.shields.io/github/downloads/CoderPiyush07/ableton-cook-timer/total?style=for-the-badge&label=downloads&color=b8e62e&labelColor=111111)](https://github.com/CoderPiyush07/ableton-cook-timer/releases)
 [![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%2064--bit-111111?style=for-the-badge&labelColor=111111&color=b8e62e)](#install)
 [![Free](https://img.shields.io/badge/free-no%20account-111111?style=for-the-badge&labelColor=111111&color=b8e62e)](#install)
-[![Open source](https://img.shields.io/badge/open%20source-MIT-111111?style=for-the-badge&labelColor=111111&color=b8e62e)](LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/CoderPiyush07/ableton-cook-timer?style=for-the-badge&label=%E2%AD%90%20stars&color=b8e62e&labelColor=111111)](https://github.com/CoderPiyush07/ableton-cook-timer/stargazers)
 
 ### You opened Ableton for 3 hours. How much did you actually cook?
 
@@ -42,8 +40,6 @@ While Ableton is focused, press **Ctrl+Shift+Space**, type a name, hit **Enter**
 ### 🔒 Focus Mode — `Ctrl+Shift+F`
 
 One ping becomes voice chat, voice chat becomes the evening. Focus Mode keeps **Ableton + your default browser** and bounces everything else away. Nothing is closed or killed — blocked apps are right where you left them. Starts OFF every launch, so it can never lock you out.
-
-<img src="docs/images/focus-mode.png" alt="Focus Mode turned on — only Ableton and your browser are allowed" width="100%">
 
 ### 🎹 Key & BPM Finder — offline
 
@@ -108,16 +104,6 @@ Your stats and settings live in a small file on your PC (`%APPDATA%\Ableton Cook
 ## FAQ
 
 <details>
-<summary><b>Why does the timer pause when I alt-tab?</b></summary>
-<br>
-That is the focused mode working as intended: it counts only while Ableton
-is the foreground (focused) window, so alt-tabbing to another app pauses
-the timer and coming back resumes it. If you want time to keep counting
-while Ableton is open in the background, for example during a render or
-export, switch the timer to "while Ableton is open" mode instead.
-</details>
-
-<details>
 <summary><b>Which Ableton versions does it work with?</b></summary>
 <br>
 Ableton Live Intro, Lite, Standard and Suite — any version. If Ableton is the focused window, it counts.
@@ -153,21 +139,6 @@ Never. It bounces you back to Ableton; everything else stays open exactly as you
 Closing hides the app to the system tray so tracking keeps going. Right-click the tray icon → Quit to fully exit. Stats are saved on your PC and survive updates and reinstalls.
 </details>
 
-## Open source — help build it
-
-Cook with Ableton is **open source (MIT)** — the code is public and you are
-welcome to improve it.
-
-New to open source? Start with a
-[good first issue](https://github.com/CoderPiyush07/ableton-cook-timer/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
-These are small tasks picked for first-time contributors: the FAQ and
-translation ones need no setup at all, just GitHub in your browser, and the
-test-case one runs anywhere Node runs. No Windows or Ableton needed for
-those.
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the 3-step version
-(claim an issue → make the change in your fork → open a pull request).
-
 ---
 
 <div align="center">
@@ -177,4 +148,3 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the 3-step version
 <sub>Made by Piyush for producers who'd rather finish songs than scroll folders. MIT licensed.</sub>
 
 </div>
-
