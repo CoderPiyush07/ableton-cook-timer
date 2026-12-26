@@ -108,6 +108,12 @@ Your stats and settings live in a small file on your PC (`%APPDATA%\Ableton Cook
 ## FAQ
 
 <details>
+<summary><b>Why does the timer pause when I alt-tab?</b></summary>
+<br>
+That is the default <b>Focused only</b> mode: the timer counts only while Ableton is the foreground window, so time in a browser or chat does not count as session time. If you want renders and exports to count while you work in another app, switch the timer to <b>While Ableton is open</b>. It then keeps counting for as long as Ableton stays open, even when another window is in front.
+</details>
+
+<details>
 <summary><b>Which Ableton versions does it work with?</b></summary>
 <br>
 Ableton Live Intro, Lite, Standard and Suite — any version. If Ableton is the focused window, it counts.
