@@ -143,6 +143,21 @@ Never. It bounces you back to Ableton; everything else stays open exactly as you
 Closing hides the app to the system tray so tracking keeps going. Right-click the tray icon → Quit to fully exit. Stats are saved on your PC and survive updates and reinstalls.
 </details>
 
+## Open source — help build it
+
+Cook with Ableton is **open source (MIT)** — the code is public and you are
+welcome to improve it.
+
+New to open source? Start with a
+[good first issue](https://github.com/CoderPiyush07/ableton-cook-timer/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
+These are small tasks picked for first-time contributors: the FAQ and
+translation ones need no setup at all, just GitHub in your browser, and the
+test-case one runs anywhere Node runs. No Windows or Ableton needed for
+those.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the 3-step version
+(claim an issue → make the change in your fork → open a pull request).
+
 ---
 
 <div align="center">
@@ -153,13 +168,3 @@ Closing hides the app to the system tray so tracking keeps going. Right-click th
 
 </div>
 
-## Open source
-
-Cook with Ableton is **open source (MIT)**. Read the code, fork it, or send a PR — see [CONTRIBUTING.md](CONTRIBUTING.md).
-
-```bash
-git clone https://github.com/CoderPiyush07/ableton-cook-timer.git
-cd ableton-cook-timer && npm install && npm start
-```
-
-If it helps your sessions, **⭐ star the repo** — that's how other producers find it.
