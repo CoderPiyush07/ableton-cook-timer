@@ -93,6 +93,9 @@ const spacing = [
   ['  DUNE3  ', 'DUNE 3'], ['GuitarRig7', 'Guitar Rig 7'],
   ['Reaktor6', 'Reaktor 6'], ['Absynth5', 'Absynth 5'],
   ['Soundtoys Decapitator', 'Soundtoys Decapitator'],
+  ['Omnisphere2', 'Omnisphere 2'], ['Soothe2', 'Soothe 2'],
+  ['Melodyne5', 'Melodyne 5'], ['AddictiveDrums2', 'Addictive Drums 2'],
+  ['TR-808', 'TR-808'],
 ];
 for (const [input, want] of spacing) {
   ok(displayName(input) === want, `displayName ${input} -> ${displayName(input)} want ${want}`);
