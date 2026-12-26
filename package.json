@@ -24,7 +24,7 @@
   },
   "scripts": {
     "start": "electron .",
-    "test": "node test/validate.js && node test/plugin-search.js && node test/keybpm.js && node test/focus.js && node test/intention.js && node test/updater.js",
+    "test": "node test/validate.js && node test/plugin-search.js && node test/keybpm.js && node test/focus.js && node test/intention.js && node test/updater.js && node test/contrast.js",
     "dist": "electron-builder --win nsis --config electron-builder.yml"
   }
 }
