@@ -86,6 +86,8 @@ Keep the Discord desktop app open and your profile shows you're cooking in Ablet
 
 ## Shortcuts
 
+See the [Shortcuts Cheat Sheet](docs/shortcuts.md) for a grouped reference.
+
 | Shortcut | What it does | Where |
 |---|---|---|
 | `Ctrl+Shift+Space` | Open plugin search | While Ableton is focused |
