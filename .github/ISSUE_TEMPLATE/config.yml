@@ -1,0 +1,17 @@
+# Destination in the repo: .github/ISSUE_TEMPLATE/config.yml
+# (This file sits next to the existing bug_report.md and feature_request.md
+#  templates. It turns off blank issues so people pick a template, and it
+#  adds two helpful links at the top of the "New issue" page.)
+# Paste the whole file as-is. Nothing to fill in before applying.
+
+blank_issues_enabled: false
+contact_links:
+  - name: Website & download
+    url: https://cookwithableton.web.app
+    about: Get the app, see features and FAQ
+  - name: Microsoft Store listing
+    url: https://apps.microsoft.com/detail/9NN0KN542V5Z
+    about: Install or update via the Store
+  - name: Good first issues (new contributors start here)
+    url: https://github.com/CoderPiyush07/ableton-cook-timer/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22
+    about: Small, clearly-scoped tasks — the FAQ and translation ones need no setup at all
