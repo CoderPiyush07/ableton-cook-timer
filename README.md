@@ -21,6 +21,8 @@
 
 <sub>Windows 10/11 · 64-bit · free · no account · no setup</sub>
 
+English · [Türkçe](docs/README.tr.md)
+
 </div>
 
 <br>
